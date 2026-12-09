@@ -1,0 +1,9 @@
+# Runtime (Python 3.11+)
+PySide6-Essentials==6.12.1   # Qt 6 Widgets (QtCore/QtGui/QtWidgets only, no add-ons)
+pyqtgraph==0.14.0            # animated Gantt chart
+matplotlib==3.11.2           # comparison charts + PDF report
+numpy==2.5.5                 # required by pyqtgraph and matplotlib
+
+# Development
+pytest==9.2.0
+pyinstaller==6.22.3          # single-file .exe

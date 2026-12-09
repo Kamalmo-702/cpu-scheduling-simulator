@@ -1,0 +1,24 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# PyInstaller outputs (keep only our hand-written spec)
+build/
+dist/
+*.spec
+!scheduler_sim.spec
+
+# Course material: the lectures are the instructor's, so don't publish them
+# (their content is recorded in docs/LECTURE_NOTES.md)
+*.pdf
+*.ppt
+*.pptx
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
