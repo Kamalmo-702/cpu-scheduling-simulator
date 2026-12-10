@@ -11,9 +11,9 @@ from PySide6.QtWidgets import QHBoxLayout, QListWidget, QSplitter, QTextBrowser,
 
 from . import theme
 
-M = theme.TEXT_MUTED
-G = theme.GOOD
-B = theme.BAD
+M = theme.TEXT_SECONDARY
+G = theme.SUCCESS
+B = theme.ERROR
 
 
 def _src(text: str) -> str:
@@ -31,7 +31,7 @@ def _pros_cons(pros: list[str], cons: list[str]) -> str:
 
 def _badge(preemptive: str) -> str:
     return (
-        f"<p><span style='background:{theme.SURFACE_2}; padding:2px 8px; border-radius:4px'>"
+        f"<p><span style='background:{theme.BG_CARD}; padding:2px 8px; border-radius:4px'>"
         f"<b>{preemptive}</b></span></p>"
     )
 

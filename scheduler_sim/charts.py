@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import matplotlib
+from cycler import cycler
 from matplotlib.axes import Axes
 from matplotlib.ticker import MaxNLocator
 
@@ -24,12 +26,25 @@ class ChartStyle:
     grid: str
 
 
-DARK = ChartStyle(bg=theme.SURFACE, fg=theme.TEXT, muted=theme.TEXT_MUTED, grid=theme.BORDER)
-LIGHT = ChartStyle(bg="#ffffff", fg="#1b1e27", muted="#555b6e", grid="#d8dbe3")
+# On-screen charts (dashboard, PNG exports) use the app's dark tokens; the PDF report
+# uses the print-friendly variant (light paper, same sand accent and process colours).
+DARK = ChartStyle(bg=theme.BG_SURFACE, fg=theme.TEXT_PRIMARY, muted=theme.TEXT_SECONDARY, grid=theme.BORDER_SOLID)
+LIGHT = ChartStyle(bg=theme.PRINT_BG, fg=theme.PRINT_TEXT, muted=theme.PRINT_MUTED, grid=theme.PRINT_GRID)
 
-WT_COLOR = "#5b9cff"
-TAT_COLOR = "#ff8a5b"
-RT_COLOR = "#3ecf8e"
+WT_COLOR = theme.SERIES_WT
+TAT_COLOR = theme.SERIES_TAT
+RT_COLOR = theme.SERIES_RT
+
+
+def theme_rc(dark: bool = True) -> dict:
+    """The shared matplotlib style: theme tokens + the process colour cycle."""
+    rc = theme.matplotlib_rc(dark)
+    rc["axes.prop_cycle"] = cycler(color=theme.PROCESS_COLORS)
+    return rc
+
+
+# Every matplotlib figure in the app starts from the dark theme (no white defaults).
+matplotlib.rcParams.update(theme_rc(dark=True))
 
 
 def style_axes(ax: Axes, style: ChartStyle, title: str = "") -> None:
@@ -76,7 +91,7 @@ def draw_gantt(ax: Axes, result: ScheduleResult, style: ChartStyle = LIGHT, titl
         label = s.pid if s.pid != IDLE else "idle"
         if s.length >= max(1, makespan / 40):
             ax.text(s.start + s.length / 2, 0.5, label, ha="center", va="center", fontsize=8,
-                    color="#0b1020" if s.is_process else style.fg, fontweight="bold")
+                    color=theme.TEXT_ON_ACCENT if s.is_process else style.fg, fontweight="bold")
     ticks = sorted({0} | {s.end for s in result.slices})
     ax.set_xticks(ticks)
     ax.set_xticklabels([str(t) for t in ticks], fontsize=7)
@@ -115,7 +130,7 @@ def draw_per_process(ax: Axes, results: list[ScheduleResult], metric: str, style
     pids = [p.pid for p in results[0].processes]
     n = len(results)
     w = 0.8 / n
-    palette = ["#5b9cff", "#ff8a5b", "#3ecf8e", "#c084fc", "#ffd166", "#ef476f"]
+    palette = theme.PROCESS_COLORS
     for k, r in enumerate(results):
         values = [getattr(r.per_process[p], metric) for p in pids]
         ax.bar([i - 0.4 + w * (k + 0.5) for i in range(len(pids))], values, w,

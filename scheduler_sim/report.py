@@ -1,7 +1,8 @@
 """PDF report: input table, Gantt charts, results tables and comparison charts.
 
 Built with matplotlib's PdfPages, so it needs no extra dependency. A4 landscape,
-light theme, in English.
+in English. It uses the print-friendly variant of the app theme (light paper, navy
+text, the same sand accent and process colours), so it stays readable when printed.
 """
 
 from __future__ import annotations
@@ -9,25 +10,27 @@ from __future__ import annotations
 import datetime as _dt
 from pathlib import Path
 
+import matplotlib
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.figure import Figure
 
 from . import APP_NAME
-from .charts import LIGHT, draw_average_bars, draw_gantt, draw_per_process, draw_quantum_sweep, short_name
+from .charts import LIGHT, draw_average_bars, draw_gantt, draw_per_process, draw_quantum_sweep, short_name, theme_rc
 from .core.compare import KPIS, best_indices, summary_text
 from .core.explain import summary_lines
 from .core.models import Process, ScheduleResult
+from .ui import theme
 
 A4_LANDSCAPE = (11.69, 8.27)
-HEADER_BG = "#dfe7f5"
-BEST_BG = "#d6f5e6"
+HEADER_BG = theme.PRINT_HEADER_BG
+BEST_BG = theme.PRINT_BEST_BG
 
 
 def _page(title: str) -> Figure:
     fig = Figure(figsize=A4_LANDSCAPE, dpi=100)
-    fig.set_facecolor("white")
-    fig.text(0.04, 0.95, title, fontsize=16, fontweight="bold", color="#1b1e27")
-    fig.text(0.96, 0.95, APP_NAME, fontsize=8, color="#888", ha="right")
+    fig.set_facecolor(theme.PRINT_BG)
+    fig.text(0.04, 0.95, title, fontsize=16, fontweight="bold", color=theme.PRINT_TEXT)
+    fig.text(0.96, 0.95, APP_NAME, fontsize=8, color=theme.PRINT_MUTED, ha="right")
     return fig
 
 
@@ -39,7 +42,7 @@ def _table(ax, header: list[str], rows: list[list[str]], highlight: set[tuple[in
     tbl.set_fontsize(font)
     tbl.scale(1, 1.35)
     for (r, c), cell in tbl.get_celld().items():
-        cell.set_edgecolor("#c9ced9")
+        cell.set_edgecolor(theme.PRINT_GRID)
         if r == 0:
             cell.set_facecolor(HEADER_BG)
             cell.set_text_props(fontweight="bold")
@@ -51,12 +54,13 @@ def _table(ax, header: list[str], rows: list[list[str]], highlight: set[tuple[in
 def build_report(path: str | Path, processes: list[Process], results: list[ScheduleResult],
                  quantum: int, cs_time: int = 0) -> None:
     """Write the report to `path`. `results` = one ScheduleResult per algorithm compared."""
-    with PdfPages(path) as pdf:
+    # Light print style for every artist created in the report (the app default is dark).
+    with matplotlib.rc_context(theme_rc(dark=False)), PdfPages(path) as pdf:
         # ---- page 1: input + summary ---------------------------------------
         fig = _page("CPU Scheduling Simulation Report")
         fig.text(0.04, 0.905, f"Generated {_dt.datetime.now():%Y-%m-%d %H:%M}  ·  "
                  f"Round Robin quantum Q = {quantum} ms  ·  context-switch time = {cs_time} ms  ·  "
-                 f"times in milliseconds", fontsize=9, color="#555")
+                 f"times in milliseconds", fontsize=9, color=theme.PRINT_MUTED)
         ax = fig.add_axes([0.04, 0.45, 0.42, 0.42])
         _table(ax, ["PID", "Arrival", "Burst", "Priority"],
                [[p.pid, p.arrival, p.burst, p.priority] for p in processes])
@@ -64,13 +68,13 @@ def build_report(path: str | Path, processes: list[Process], results: list[Sched
         ax2 = fig.add_axes([0.52, 0.45, 0.44, 0.42])
         ax2.axis("off")
         ax2.set_title("Summary", loc="left", fontsize=11, fontweight="bold")
-        ax2.text(0, 0.98, summary_text(results), va="top", fontsize=8.5, wrap=True, color="#1b1e27")
+        ax2.text(0, 0.98, summary_text(results), va="top", fontsize=8.5, wrap=True, color=theme.PRINT_TEXT)
         notes = (
             "Definitions (lecture 3 OS(1).pdf, pp. 6–8):  TAT = CT − AT (submission to completion);  "
             "WT = TAT − BT (time spent in the ready queue);\nRT = first start − AT;  CPU utilization = busy / total time;  "
             "throughput = completed processes / total time.  Smaller priority number = higher priority (Lec 4 p.9)."
         )
-        fig.text(0.04, 0.08, notes, fontsize=8, color="#555")
+        fig.text(0.04, 0.08, notes, fontsize=8, color=theme.PRINT_MUTED)
         pdf.savefig(fig)
 
         # ---- Gantt charts: up to 5 per page -----------------------------------
@@ -98,7 +102,7 @@ def build_report(path: str | Path, processes: list[Process], results: list[Sched
                 _table(ax, ["PID", "AT", "BT", "Prio", "Start", "CT", "TAT", "WT", "RT"], rows, font=8)
                 ax.set_title(r.algorithm, loc="left", fontsize=11, fontweight="bold")
                 fig.text(0.63, top - 0.02, "\n".join(summary_lines(r)), va="top", fontsize=8, family="monospace",
-                         color="#1b1e27")
+                         color=theme.PRINT_TEXT)
             pdf.savefig(fig)
 
         # ---- comparison -----------------------------------------------------------

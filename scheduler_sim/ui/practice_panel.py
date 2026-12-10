@@ -186,7 +186,7 @@ class PracticePanel(QWidget):
         try:
             self.result = make_scheduler(algo_key, self.quantum.value()).schedule(self.processes)
         except Exception as exc:  # defensive: the UI must never crash
-            self.feedback.setText(f"<span style='color:{theme.BAD}'>Could not build the problem: {exc}</span>")
+            self.feedback.setText(f"<span style='color:{theme.ERROR}'>Could not build the problem: {exc}</span>")
             return
         q = f" with Q = {self.quantum.value()}" if algo_key == "rr" else ""
         self.problem_title.setText(f"{title}: schedule using {self.result.algorithm.split(' (Q')[0]}{q}")
@@ -204,10 +204,10 @@ class PracticePanel(QWidget):
             for col in (4, 5, 6):
                 item = QTableWidgetItem("")
                 item.setTextAlignment(Qt.AlignCenter)
-                item.setBackground(QColor(theme.SURFACE_2))
+                item.setBackground(QColor(theme.BG_CARD))
                 self.answer_table.setItem(row, col, item)
         self.chart.set_result(None)
-        self.solution_text.setHtml(f"<p style='color:{theme.TEXT_MUTED}'>The solution is hidden until you ask for it.</p>")
+        self.solution_text.setHtml(f"<p style='color:{theme.TEXT_SECONDARY}'>The solution is hidden until you ask for it.</p>")
         self.feedback.setText("")
         self.checked = False
         self.hint_index = 0
@@ -231,11 +231,11 @@ class PracticePanel(QWidget):
                 item = self.answer_table.item(row, col)
                 if (p.pid, f) in fb.cells:
                     ok = fb.cells[(p.pid, f)]
-                    item.setBackground(QColor("#183528" if ok else "#4a1f24"))
-                    item.setForeground(QColor(theme.GOOD if ok else theme.BAD))
+                    item.setBackground(QColor(theme.SUCCESS_BG if ok else theme.ERROR_BG))
+                    item.setForeground(QColor(theme.SUCCESS if ok else theme.ERROR))
                 else:
-                    item.setBackground(QColor(theme.SURFACE_2))
-        self.order_edit.setStyleSheet(f"border: 1px solid {theme.GOOD if fb.order_ok else theme.BAD};")
+                    item.setBackground(QColor(theme.BG_CARD))
+        self.order_edit.setStyleSheet(f"border: 1px solid {theme.SUCCESS if fb.order_ok else theme.ERROR};")
         if not self.checked:  # only the first check counts towards the session score
             self.session_score += fb.score
             self.session_total += fb.total
@@ -246,7 +246,7 @@ class PracticePanel(QWidget):
         if fb.missing:
             msg.append(f"{len(fb.missing)} empty cell(s).")
         if fb.perfect:
-            msg = [f"<span style='color:{theme.GOOD}'><b>🎉 Perfect! Every value is correct.</b></span>"]
+            msg = [f"<span style='color:{theme.SUCCESS}'><b>🎉 Perfect! Every value is correct.</b></span>"]
         self.feedback.setText(" ".join(msg))
 
     def hint(self) -> None:

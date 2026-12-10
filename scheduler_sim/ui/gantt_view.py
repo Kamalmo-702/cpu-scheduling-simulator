@@ -40,7 +40,7 @@ from ..core.models import CS, IDLE, EventKind, ScheduleResult
 from ..core.presets import Preset
 from . import theme
 
-pg.setConfigOptions(antialias=True, background=theme.SURFACE, foreground=theme.TEXT_MUTED)
+pg.setConfigOptions(antialias=True, background=theme.BG_SURFACE, foreground=theme.TEXT_SECONDARY)
 
 EVENT_ICONS = {
     EventKind.ARRIVE: "➕",
@@ -56,7 +56,7 @@ def chip(pid: str, pids: list[str]) -> str:
     """HTML 'chip' for a PID in its process colour."""
     color = theme.color_for(pid, pids)
     return (
-        f'<span style="background:{color}; color:#0b1020; font-weight:700; '
+        f'<span style="background:{color}; color:{theme.TEXT_ON_ACCENT}; font-weight:700; '
         f'border-radius:4px; padding:1px 6px;">&nbsp;{pid}&nbsp;</span>'
     )
 
@@ -128,12 +128,12 @@ class GanttChart(pg.PlotWidget):
                 brush = QBrush(color)
             bar = pg.BarGraphItem(
                 x0=[s.start], width=[s_end - s.start], y0=[y_of(s.pid) + 0.1], height=[0.8],
-                brush=brush, pen=pg.mkPen(theme.SURFACE, width=2),
+                brush=brush, pen=pg.mkPen(theme.BG_SURFACE, width=2),
             )
             self.addItem(bar)
             if s_end - s.start >= max(0.6, end / 45):
                 label = "idle" if s.pid == IDLE else s.pid
-                text = pg.TextItem(label, color="#0b1020" if s.is_process else theme.TEXT, anchor=(0.5, 0.5))
+                text = pg.TextItem(label, color=theme.TEXT_ON_ACCENT if s.is_process else theme.TEXT_PRIMARY, anchor=(0.5, 0.5))
                 f = QFont()
                 f.setBold(True)
                 text.setFont(f)
@@ -149,7 +149,7 @@ class GanttChart(pg.PlotWidget):
         self.getAxis("left").setTicks([[(y_of(pid) + 0.5, pid) for pid in rows]] if self.per_process else [[(0.5, "CPU")]])
 
         if t_now is not None and t_now < end:
-            self.addItem(pg.InfiniteLine(pos=t_now, angle=90, pen=pg.mkPen(theme.WARN, width=2)))
+            self.addItem(pg.InfiniteLine(pos=t_now, angle=90, pen=pg.mkPen(theme.TEXT_PRIMARY, width=2)))
         self.setXRange(0, max(end, 1), padding=0.02)
         self.setYRange(0, len(rows), padding=0.05)
 
@@ -428,7 +428,7 @@ class SimulationView(QWidget):
             # Between a dispatch and the next event, the dispatched process is running.
             self.running_label.setText(
                 "<b>Running on CPU:</b> " + (chip(running, pids) if running else
-                                             "<span style='color:%s'>idle</span>" % theme.TEXT_MUTED)
+                                             "<span style='color:%s'>idle</span>" % theme.TEXT_SECONDARY)
             )
             ready = " ".join(chip(p, pids) for p in snap.ready_queue) or "(empty)"
             self.ready_label.setText(f"<b>Ready queue</b> (head → tail): {ready}")
@@ -448,7 +448,7 @@ class SimulationView(QWidget):
             f = item.font()
             f.setBold(et == current_time)
             item.setFont(f)
-            item.setForeground(QColor(theme.TEXT if et == current_time else theme.TEXT_MUTED))
+            item.setForeground(QColor(theme.TEXT_PRIMARY if et == current_time else theme.TEXT_SECONDARY))
             if not item.isHidden():
                 last_visible = item
         if last_visible is not None:
@@ -510,7 +510,7 @@ class SimulationView(QWidget):
             html.append(f"<li><code>{line}</code></li>")
         html.append(
             "</ul><p style='color:%s'>Formulas from lecture 3 OS(1).pdf pp. 6–8: TAT is the time from "
-            "submission to completion; WT is the total time spent waiting in the ready queue.</p>" % theme.TEXT_MUTED
+            "submission to completion; WT is the total time spent waiting in the ready queue.</p>" % theme.TEXT_SECONDARY
         )
         self.formulas.setHtml("".join(html))
 
@@ -574,7 +574,7 @@ class SimulationView(QWidget):
             + f"</table><p>Average WT: lecture {e.avg_waiting_text}, simulator {exact}{avg_note}.</p>"
         )
         self.lecture_check.setHtml(html)
-        color = theme.GOOD if all_ok else theme.BAD
+        color = theme.SUCCESS if all_ok else theme.ERROR
         self.lecture_badge.setText(
             f"<span style='color:{color}; font-weight:700'>{'✔ matches the lecture' if all_ok else '✘ differs from lecture'}</span>"
         )

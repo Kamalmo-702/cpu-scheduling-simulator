@@ -213,8 +213,9 @@ class Dashboard(QWidget):
                 item = QTableWidgetItem(kpi.fmt(r))
                 item.setTextAlignment(Qt.AlignCenter)
                 if row in best:
-                    item.setBackground(QColor("#183528"))
-                    item.setForeground(QColor(theme.GOOD))
+                    # best value: sand-tinted cell, primary text (AA contrast)
+                    item.setBackground(QColor(theme.ACCENT_SOFT))
+                    item.setForeground(QColor(theme.TEXT_PRIMARY))
                     f = item.font()
                     f.setBold(True)
                     item.setFont(f)

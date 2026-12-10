@@ -24,6 +24,21 @@ Also: an editable process table with validation (bad input always gives a clear 
 generator, presets (all lecture examples, "Convoy effect", "All short jobs", "CPU idle gaps"), CSV/JSON
 import and export, a quantum control, an optional context-switch time, PNG export of the charts, and a **PDF report**.
 
+## Screenshots
+
+The dark navy / sand / slate theme: every colour comes from the tokens in
+`scheduler_sim/ui/theme.py`, and `tests/test_theme.py` checks WCAG AA text contrast.
+
+| Simulation (mid-playback) | Dashboard |
+|---|---|
+| ![Simulation tab](docs/screenshots/simulation.png) | ![Dashboard tab](docs/screenshots/dashboard.png) |
+| **Practice** | **Theory** |
+| ![Practice tab](docs/screenshots/practice.png) | ![Theory tab](docs/screenshots/theory.png) |
+
+PDF report (print-friendly variant of the theme):
+
+![PDF report page](docs/screenshots/report.png)
+
 ## Project layout
 
 ```
